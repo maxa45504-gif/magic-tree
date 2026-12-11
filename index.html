@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAGIC TREE</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: linear-gradient(#06152e,#064b3b);
+  color: white;
+  font-family: Arial;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+h1 {
+  color: gold;
+  margin-top: 25px;
+}
+
+.balance {
+  background: #ffffff20;
+  padding: 15px;
+  margin: 15px;
+  border-radius: 15px;
+  font-size: 22px;
+}
+
+.tree {
+  font-size: 180px;
+  margin: 15px auto;
+  position: relative;
+  width: 260px;
+}
+
+.decorations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.decoration {
+  position: absolute;
+  font-size: 27px;
+}
+
+button {
+  background: gold;
+  color: #172033;
+  border: none;
+  border-radius: 12px;
+  padding: 13px;
+  margin: 5px;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.shop {
+  background: #ffffff15;
+  border-radius: 20px;
+  padding: 15px;
+  margin: 20px 12px;
+}
+
+.snow {
+  position: fixed;
+  top: -20px;
+  color: white;
+  animation: fall 7s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh); }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎄 MAGIC TREE 🎄</h1>
+
+<div class="balance">
+🪙 <span id="coins">100</span> TANGA
+</div>
+
+<div class="tree">
+🎄
+<div class="decorations" id="decorations"></div>
+</div>
+
+<button onclick="earn()">🎁 +10 TANGA</button>
+
+<div class="shop">
+<h2>🛒 BEZAKLAR DO‘KONI</h2>
+
+<button onclick="buy('⭐',50)">⭐ Yulduz 50</button>
+<button onclick="buy('🔴',20)">🔴 Shar 20</button>
+<button onclick="buy('🔵',20)">🔵 Shar 20</button>
+<button onclick="buy('🎁',100)">🎁 Sovg‘a 100</button>
+<button onclick="buy('✨',150)">✨ Chiroq 150</button>
+
+<h3>🎄 Sening bezaklaring</h3>
+<div id="inventory"></div>
+</div>
+
+<button onclick="dailyGift()">🎁 Kunlik sovg‘a</button>
+
+<script>
+let coins = Number(localStorage.getItem("coins") ?? 100);
+let items = JSON.parse(localStorage.getItem("items") || "[]");
+
+function save() {
+  localStorage.setItem("coins", coins);
+  localStorage.setItem("items", JSON.stringify(items));
+  show();
+}
+
+function earn() {
+  coins += 10;
+  save();
+}
+
+function buy(emoji, price) {
+  if (coins < price) {
+    alert("Tangangiz yetarli emas!");
+    return;
+  }
+
+  coins -= price;
+  items.push(emoji);
+  save();
+  alert("Tabriklaymiz! Bezak sotib olindi 🎉");
+}
+
+function show() {
+  document.getElementById("coins").innerText = coins;
+
+  let box = document.getElementById("decorations");
+  let inventory = document.getElementById("inventory");
+
+  box.innerHTML = "";
+  inventory.innerHTML = "";
+
+  items.forEach((emoji, i) => {
+    let el = document.createElement("span");
+    el.className = "decoration";
+    el.innerText = emoji;
+    el.style.left = (15 + (i % 4) * 55) + "px";
+    el.style.top = (15 + Math.floor(i / 4) * 45) + "px";
+    box.appendChild(el);
+
+    inventory.innerHTML += emoji + " ";
+  });
+}
+
+function dailyGift() {
+  let today = new Date().toDateString();
+
+  if (localStorage.getItem("daily") === today) {
+    alert("Bugungi sovg‘angizni olib bo‘lgansiz!");
+    return;
+  }
+
+  coins += 50;
+  localStorage.setItem("daily", today);
+  save();
+  alert("Sizga 50 tanga sovg‘a! 🎁");
+}
+
+function makeSnow() {
+  let snow = document.createElement("div");
+  snow.className = "snow";
+  snow.innerText = "❄";
+  snow.style.left = Math.random() * 100 + "vw";
+  snow.style.fontSize = (10 + Math.random() * 20) + "px";
+  document.body.appendChild(snow);
+
+  setTimeout(() => snow.remove(), 7000);
+}
+
+setInterval(makeSnow, 400);
+show();
+</script>
+
+</body>
+</html>
